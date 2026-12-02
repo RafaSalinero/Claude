@@ -33,8 +33,8 @@ export default [
   "cat": "ver",
   "name": "Teatro Massimo Bellini",
   "addr": "Via Giuseppe Perrotta 12",
-  "lat": 37.5031,
-  "lng": 15.0903,
+  "lat": 37.504157,
+  "lng": 15.0898267,
   "note": "Teatro de ópera de 1890. Visitas guiadas por la mañana."
  },
  {
@@ -63,6 +63,24 @@ export default [
   "lat": 37.50375,
   "lng": 15.084,
   "note": "La calle del barroco: cuatro iglesias en 200 metros."
+ },
+ {
+  "id": "piazza-universita",
+  "cat": "ver",
+  "name": "Piazza Università",
+  "addr": "Via Etnea, Catania",
+  "lat": 37.5036511,
+  "lng": 15.0871615,
+  "note": "En Via Etnea, a 1 min del Duomo. El patio del Palacio de la Universidad suele estar abierto y las farolas de bronce cuentan leyendas de Catania."
+ },
+ {
+  "id": "palazzo-biscari",
+  "cat": "ver",
+  "name": "Palazzo Biscari",
+  "addr": "Via Museo Biscari 16, Catania",
+  "lat": 37.5020486,
+  "lng": 15.0901742,
+  "note": "El palacio barroco más bonito de Catania. La fachada de la terraza se ve gratis desde Via Dusmet, de camino a Nü Dogana. El interior solo se visita reservando antes."
  },
  {
   "id": "stesicoro",
@@ -150,8 +168,8 @@ export default [
   "cat": "noche",
   "name": "Via Santa Filomena",
   "addr": "Via Santa Filomena",
-  "lat": 37.5085,
-  "lng": 15.0884,
+  "lat": 37.5103617,
+  "lng": 15.0864555,
   "note": "Bares para empezar la noche."
  },
  {
@@ -159,18 +177,27 @@ export default [
   "cat": "noche",
   "name": "Piazza Scammacca",
   "addr": "Piazza Scammacca",
-  "lat": 37.5068,
-  "lng": 15.0885,
+  "lat": 37.5037572,
+  "lng": 15.0889006,
   "note": "Terrazas y copas, ambiente joven."
  },
  {
   "id": "gemmellaro",
   "cat": "noche",
-  "name": "Via Gemmellaro y Teatro Massimo",
+  "name": "Via Gemmellaro",
   "addr": "Via Gemmellaro",
-  "lat": 37.5042,
-  "lng": 15.0895,
-  "note": "Bares y pubs hasta tarde."
+  "lat": 37.5094203,
+  "lng": 15.0866073,
+  "note": "Bares y pubs hasta tarde, al lado de Via Santa Filomena."
+ },
+ {
+  "id": "piazza-teatro-massimo",
+  "cat": "noche",
+  "name": "Piazza Teatro Massimo",
+  "addr": "Piazza Vincenzo Bellini, Catania",
+  "lat": 37.5043014,
+  "lng": 15.0908316,
+  "note": "La plaza de la movida: de noche se llena de gente bebiendo en la calle, delante del teatro. Su nombre oficial es Piazza Vincenzo Bellini. A 2 min a pie de Piazza Scammacca y a 10 de Via Gemmellaro."
  },
  {
   "id": "mercati-generali",
