@@ -191,13 +191,22 @@ export default [
   "note": "Bares y pubs hasta tarde, al lado de Via Santa Filomena."
  },
  {
+  "id": "via-garibaldi",
+  "cat": "noche",
+  "name": "Via Garibaldi y Piazza Mazzini",
+  "addr": "Piazza Giuseppe Mazzini, Catania",
+  "lat": 37.5018048,
+  "lng": 15.084921,
+  "note": "La zona de moda: Via Garibaldi, Via Gisira y Via Dottore, junto a Piazza Mazzini y a 2 min del Duomo. Gente joven en la calle y bares baratos. De madrugada a veces hay jaleo: id juntos."
+ },
+ {
   "id": "piazza-teatro-massimo",
   "cat": "noche",
   "name": "Piazza Teatro Massimo",
   "addr": "Piazza Vincenzo Bellini, Catania",
   "lat": 37.5043014,
   "lng": 15.0908316,
-  "note": "La plaza de la movida: de noche se llena de gente bebiendo en la calle, delante del teatro. Su nombre oficial es Piazza Vincenzo Bellini. A 2 min a pie de Piazza Scammacca y a 10 de Via Gemmellaro."
+  "note": "Plaza delante del teatro, con bares al lado en Via Landolina. Su nombre oficial es Piazza Vincenzo Bellini. A 2 min a pie de Piazza Scammacca y a 10 de Via Gemmellaro."
  },
  {
   "id": "mercati-generali",
