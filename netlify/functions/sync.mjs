@@ -3,7 +3,7 @@
 // cada pocos segundos: envía su posición (si comparte) y recibe la de los demás.
 import { getStore } from '@netlify/blobs';
 import SEED from '../lib/seed-places.mjs';
-import { PLAN, PLAN_PLACES } from '../lib/seed-plan.mjs';
+import { PLAN, PLAN_PLACES, PLAN_VERSION } from '../lib/seed-plan.mjs';
 import { searchPlaces, resolveLink } from '../lib/maps.mjs';
 import { vapidKeys, saveSub, dropSub, notify, notifyOne } from '../lib/push.mjs';
 
@@ -37,15 +37,21 @@ async function placesVersion(store, g) {
   await Promise.all(Object.entries(old).map(([id, p]) => store.setJSON(`${g}/pl/${id}`, { id, cat: 'otro', name: p.name, note: p.note || '', addr: '', lat: p.lat, lng: p.lng, by: p.by || '', t: p.t || 0 })));
   return bumpPlaces(store, g);
 }
-// Planning: una parada por clave en `${g}/pn/<id>`. La primera vez se copia el planning inicial y
-// se añaden al mapa los sitios que le faltaban (sin pisar ninguno que ya exista).
+// Planning: una parada por clave en `${g}/pn/<id>`. La primera vez se copia el planning inicial y se añaden
+// al mapa los sitios que le faltan (sin pisar ninguno que ya exista). Si el planning del código es más
+// nuevo que el copiado, se sustituyen las paradas anteriores que nadie haya editado ni marcado como hechas.
 async function planSeeded(store, g) {
-  if (await store.get(`${g}/pnv`, { type: 'json' })) return;
+  const cur = await store.get(`${g}/pnv`, { type: 'json' });
+  if (cur && cur.v >= PLAN_VERSION) return;
   await placesVersion(store, g);
   await Promise.all(PLAN_PLACES.map(async p => { if (!(await store.get(`${g}/pl/${p.id}`, { type: 'json' }))) await store.setJSON(`${g}/pl/${p.id}`, { ...p, by: '', t: 0 }); }));
+  if (cur) {
+    const old = await readPrefix(store, `${g}/pn/`, 0);
+    await Promise.all(Object.values(old).filter(x => !x.t && !x.done).map(x => store.delete(`${g}/pn/${x.id}`)));
+  }
   await Promise.all(PLAN.map(x => store.setJSON(`${g}/pn/${x.id}`, { ...x, done: null, t: 0 })));
   await bumpPlaces(store, g);
-  await store.setJSON(`${g}/pnv`, { v: 1 });
+  await store.setJSON(`${g}/pnv`, { v: PLAN_VERSION });
 }
 async function bumpPlaces(store, g) { const v = Date.now(); await store.setJSON(`${g}/plv`, { v }); return v; }
 

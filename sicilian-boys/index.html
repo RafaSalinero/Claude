@@ -980,9 +980,11 @@ const IDS = TRAVELLERS.map(([n]) => slug(n));
 const eur = (c, sign) => (sign && c > 0 ? '+' : c < 0 ? '−' : '') + (Math.abs(c) / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 const parseEur = v => { const n = parseFloat(String(v || '').replace(/[\s€]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 100) : NaN; };
 const centsText = c => c ? (c / 100).toFixed(2).replace('.', ',') : '';
-function splitEqual(amount, ids){
-  const base = Math.floor(amount / ids.length), rest = amount - base * ids.length, out = {};
-  ids.forEach((id, i) => { out[id] = base + (i < rest ? 1 : 0); });
+// Reparto a partes iguales al céntimo, como Tricount: 100 € entre 3 son 33,34 + 33,33 + 33,33.
+// `turn` decide a quién le tocan los céntimos sueltos, para que no caigan siempre en la misma persona.
+function splitEqual(amount, ids, turn = 0){
+  const n = ids.length, base = Math.floor(amount / n), rest = amount - base * n, out = {};
+  ids.forEach((id, i) => { out[id] = base + ((i - turn % n + n) % n < rest ? 1 : 0); });
   return out;
 }
 function balances(){
@@ -1073,6 +1075,7 @@ function openExpense(x){
 }
 function openExpenseForm(x){
   const d = x ? { kind: x.kind, by: x.by, cat: x.cat, mode: x.mode || 'equal', date: x.date } : { kind:'gasto', by: S.me.id, cat:'comida', mode:'equal', date: localISO() };
+  const turn = x ? x.t : Date.now();     // fijo mientras el formulario está abierto: lo que se ve es lo que se guarda
   const who = new Set(x && x.kind !== 'pago' ? Object.keys(x.shares) : IDS);
   const custom = Object.fromEntries(IDS.map(id => [id, x && x.mode === 'amounts' ? (x.shares[id] || 0) : 0]));
   let to = x && x.kind === 'pago' ? Object.keys(x.shares)[0] : IDS.find(id => id !== d.by);
@@ -1086,7 +1089,7 @@ function openExpenseForm(x){
   const refresh = () => {
     const amt = parseEur(amount.value) || 0;
     if (d.kind !== 'gasto') return;
-    if (d.mode === 'equal'){ const ids = IDS.filter(id => who.has(id)), sh = ids.length ? splitEqual(amt, ids) : {}; for (const id of IDS) if (labels[id]) labels[id].textContent = sh[id] ? eur(sh[id]) : ''; }
+    if (d.mode === 'equal'){ const ids = IDS.filter(id => who.has(id)), sh = ids.length ? splitEqual(amt, ids, turn) : {}; for (const id of IDS) if (labels[id]) labels[id].textContent = sh[id] ? eur(sh[id]) : ''; }
     else if (remain){ const left = amt - IDS.reduce((a, id) => a + (custom[id] || 0), 0); remain.textContent = left === 0 ? 'Cuadra con el total' : (left > 0 ? 'Faltan ' : 'Sobran ') + eur(Math.abs(left)); remain.className = 'foot' + (left ? ' neg' : ' pos'); }
   };
   const draw = () => {
@@ -1121,7 +1124,7 @@ function openExpenseForm(x){
     if (!(amt > 0)) return toast('Añade un importe');
     let shares;
     if (d.kind === 'pago') shares = { [to]: amt };
-    else if (d.mode === 'equal'){ const ids = IDS.filter(id => who.has(id)); if (!ids.length) return toast('Elige para quién es'); shares = splitEqual(amt, ids); }
+    else if (d.mode === 'equal'){ const ids = IDS.filter(id => who.has(id)); if (!ids.length) return toast('Elige para quién es'); shares = splitEqual(amt, ids, turn); }
     else { shares = Object.fromEntries(IDS.map(id => [id, custom[id] || 0])); if (Object.values(shares).reduce((a, b) => a + b, 0) !== amt) return toast('Los importes no suman el total'); }
     btn.disabled = true; btn.textContent = 'Guardando…';
     try {
