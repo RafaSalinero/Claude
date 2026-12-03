@@ -24,6 +24,8 @@ export const PLAN_PLACES = [
   { id: 'via-plebiscito', cat: 'comer', name: 'Via Plebiscito (carne a la brasa)', addr: 'Via Plebiscito, Catania', note: 'Brasas en la calle: lo más típico de Catania. Carne de caballo, albóndigas y cebolletas con panceta.', lat: 37.49855, lng: 15.08044 },
   { id: 'badia-santagata', cat: 'ver', name: 'Badia di Sant\'Agata (terrazas)', addr: 'Via Vittorio Emanuele II 182, Catania', note: 'Iglesia barroca frente a la catedral. Se sube a las terrazas y a la cúpula: vistas de la ciudad y del Etna. Horario sin confirmar.', lat: 37.50285, lng: 15.08755 },
   { id: 'teatro-romano', cat: 'ver', name: 'Teatro Romano y Odeón', addr: 'Via Vittorio Emanuele II 266, Catania', note: 'Abre todos los días de 9:00 a 19:00 (última entrada 18:30). Gratis el primer domingo de mes.', lat: 37.50247, lng: 15.08379 },
+  { id: 'magna-sicily', cat: 'otro', name: 'Magna Sicily', addr: 'Via Giuseppe Garibaldi 42, Catania', note: 'Copas antes de la discoteca. En Via Garibaldi, a 2 min del Duomo.', lat: 37.5020247, lng: 15.085597 },
+  { id: 'gems', cat: 'otro', name: 'Gems Exclusive Club', addr: 'Via Squillaci 5, Catania', note: 'Discoteca junto a Piazza Scammacca. Mirad en su Instagram (@gems_exclusiveclub) qué fiesta hay y si hay lista.', lat: 37.5057406, lng: 15.088406 },
 ];
 
 // [día, hora, fin, tipo, título, sitio, nota]
@@ -48,7 +50,9 @@ const ROWS = [
   ['04', '19:45', '20:20', 'ver', 'Via Crociferi iluminada', 'crociferi', 'La calle barroca de las iglesias.'],
   ['04', '20:30', '21:30', 'ver', 'Monasterio de los Benedictinos, visita nocturna', 'benedettini', 'Visita especial «Il piano segreto» a las 20:00, 20:30, 21:30 y 22:00. Con reserva en monasterodeibenedettini.it.'],
   ['04', '21:40', '22:45', 'comer', 'Cena: carne a la brasa en Via Plebiscito', 'via-plebiscito', 'A 10 min a pie del monasterio. Brasas en la calle: lo más típico de Catania.'],
-  ['04', '23:00', '', 'noche', 'Salir por Via Gemmellaro y Piazza Scammacca', 'gemmellaro', 'Bares: Via Gemmellaro, Piazza Scammacca y Via Santa Filomena. Fiestas del viernes: Tempio Rosso (techno) en Industrie; concierto en Zō. La universitaria CityLife (@citylife_ofc) es los martes: mirad sus stories por si anuncian algo.'],
+  ['04', '23:00', '', 'noche', 'Copas en Magna Sicily', 'magna-sicily', 'Via Garibaldi 42, a 10 min a pie de Via Plebiscito.'],
+  ['04', '00:30', '', 'noche', 'Discoteca Gems Exclusive', 'gems', 'Via Squillaci 5, a 10 min a pie de Magna Sicily. Hora aproximada.'],
+  ['04', '02:30', '', 'noche', 'Otra discoteca', '', 'Por decidir.'],
 
   // Sábado 5: Etna a primera hora, Taormina antes de que cierre el teatro y dos pueblos más
   ['05', '07:00', '07:30', 'ver', 'La Pescheria y desayuno', 'pescheria', 'El mercado solo abre por la mañana de lunes a sábado: hoy es el único día. Granita con brioche.'],
@@ -73,7 +77,6 @@ const ROWS = [
   ['05', '19:45', '20:15', 'ver', 'Acireale de noche', 'acireale', 'Piazza Duomo, la Catedral y la basílica de San Sebastiano iluminadas: barroco puro.'],
   ['05', '20:15', '20:45', 'coche', 'Vuelta a Catania', 'casa', 'Unos 25 min.'],
   ['05', '21:15', '22:30', 'comer', 'Cena en Catania', '', ''],
-  ['05', '23:30', '', 'noche', 'Noche grande', 'santa-filomena', 'Latte+ (urbano, público joven) en Casale dell\'Arte; District en Industrie; Rock Revolution en Nü Land (22:30, 10 € con reserva); Cozy Room, electrónica, en Mercati Generali (22:30).'],
 
   // Domingo 6: amanecer en la costa de los Cíclopes y Catania entera a pie
   ['06', '06:30', '06:50', 'coche', 'Salida con las maletas hacia Aci Trezza', 'aci-trezza', 'Dejad el alojamiento antes de salir: ya no volvéis.'],

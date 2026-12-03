@@ -1,5 +1,5 @@
 // Sitios fijos del viaje (los mismos que en la app del plan). Añade o quita entradas libremente.
-// cat: ver | comer | noche | ruta (excursiones en coche)
+// cat: ver | comer | ruta (excursiones en coche) | otro
 window.PLACES = [
   { id:"duomo", cat:"ver", name:"Piazza del Duomo y u Liotru", addr:"Piazza del Duomo", lat:37.50224, lng:15.08736, note:"El elefante de lava, símbolo de la ciudad. Catedral de Sant'Agata al lado." },
   { id:"pescheria", cat:"ver", name:"La Pescheria", addr:"Piazza Alonzo di Benedetto", lat:37.50145, lng:15.08650, note:"Mercado del pescado. Solo por la mañana. Domingo cerrado." },
@@ -9,7 +9,7 @@ window.PLACES = [
   { id:"benedettini", cat:"ver", name:"Monastero dei Benedettini", addr:"Piazza Dante Alighieri 32", lat:37.50380, lng:15.07930, note:"Visita guiada de 1 h, merece la pena." },
   { id:"crociferi", cat:"ver", name:"Via Crociferi", addr:"Via Crociferi", lat:37.50375, lng:15.08400, note:"La calle del barroco: cuatro iglesias en 200 metros." },
   { id:"piazza-universita", cat:"ver", name:"Piazza Università", addr:"Via Etnea, Catania", lat:37.50365, lng:15.08716, note:"En Via Etnea, a 1 min del Duomo. El patio del Palacio de la Universidad suele estar abierto y las farolas de bronce cuentan leyendas de Catania." },
-  { id:"palazzo-biscari", cat:"ver", name:"Palazzo Biscari", addr:"Via Museo Biscari 16, Catania", lat:37.50205, lng:15.09017, note:"El palacio barroco más bonito de Catania. La fachada de la terraza se ve gratis desde Via Dusmet, de camino a Nü Dogana. El interior solo se visita reservando antes." },
+  { id:"palazzo-biscari", cat:"ver", name:"Palazzo Biscari", addr:"Via Museo Biscari 16, Catania", lat:37.50205, lng:15.09017, note:"El palacio barroco más bonito de Catania. La fachada de la terraza se ve gratis desde Via Dusmet. El interior solo se visita reservando antes." },
   { id:"stesicoro", cat:"ver", name:"Anfiteatro Romano", addr:"Piazza Stesicoro", lat:37.50560, lng:15.08530, note:"Restos romanos a nivel de calle. Gratis." },
   { id:"villa-bellini", cat:"ver", name:"Villa Bellini", addr:"Via Etnea 292", lat:37.51050, lng:15.08540, note:"Jardín público con vistas al Etna." },
   { id:"etna", cat:"ver", name:"Etna (Rifugio Sapienza)", addr:"Piazzale Rifugio Sapienza, Nicolosi", lat:37.69940, lng:15.00030, note:"Excursión. A 1 h en coche o bus AST desde la estación." },
@@ -19,12 +19,6 @@ window.PLACES = [
   { id:"savia", cat:"comer", name:"Pasticceria Savia", addr:"Via Etnea 302", lat:37.50980, lng:15.08560, note:"Arancini y cannoli, frente a Villa Bellini." },
   { id:"prestipino", cat:"comer", name:"Prestipino Café", addr:"Via Etnea 30", lat:37.50270, lng:15.08760, note:"Granita y brioche en Piazza Duomo." },
   { id:"antica-marina", cat:"comer", name:"Osteria Antica Marina", addr:"Via Pardo 29", lat:37.50130, lng:15.08620, note:"Pescado del mercado. Reservar. Verificar horarios." },
-  { id:"santa-filomena", cat:"noche", name:"Via Santa Filomena", addr:"Via Santa Filomena", lat:37.51036, lng:15.08646, note:"Bares para empezar la noche." },
-  { id:"scammacca", cat:"noche", name:"Piazza Scammacca", addr:"Piazza Scammacca", lat:37.50376, lng:15.08890, note:"Terrazas y copas, ambiente joven." },
-  { id:"gemmellaro", cat:"noche", name:"Via Gemmellaro", addr:"Via Gemmellaro", lat:37.50942, lng:15.08661, note:"Bares y pubs hasta tarde, al lado de Via Santa Filomena." },
-  { id:"via-garibaldi", cat:"noche", name:"Via Garibaldi y Piazza Mazzini", addr:"Piazza Giuseppe Mazzini, Catania", lat:37.50180, lng:15.08492, note:"La zona de moda: Via Garibaldi, Via Gisira y Via Dottore, junto a Piazza Mazzini y a 2 min del Duomo. Gente joven en la calle y bares baratos. De madrugada a veces hay jaleo: id juntos." },
-  { id:"piazza-teatro-massimo", cat:"noche", name:"Piazza Teatro Massimo", addr:"Piazza Vincenzo Bellini, Catania", lat:37.50430, lng:15.09083, note:"Plaza delante del teatro, con bares al lado en Via Landolina. Su nombre oficial es Piazza Vincenzo Bellini. A 2 min a pie de Piazza Scammacca y a 10 de Via Gemmellaro." },
-  { id:"mercati-generali", cat:"noche", name:"Mercati Generali", addr:"SS 417 Catania-Gela, km 69", lat:37.44200, lng:15.00500, note:"Discoteca fuera de la ciudad, en taxi. Ubicación aproximada, verificar." },
   // Excursiones en coche por Sicilia oriental
   { id:"aeropuerto", cat:"ruta", name:"Aeropuerto de Catania (coche de alquiler)", addr:"Aeroporto Fontanarossa, Catania", lat:37.4668, lng:15.0664, note:"Recogida y devolución del coche. Los mostradores de alquiler están en el aparcamiento multiplanta frente a la terminal." },
   { id:"aci-trezza", cat:"ruta", name:"Aci Trezza y los Faraglioni", addr:"Lungomare dei Ciclopi, Aci Trezza", lat:37.5617, lng:15.1622, note:"Las rocas de lava de los Cíclopes. A 20 min de Catania. Pescado en el puerto." },
@@ -39,5 +33,7 @@ window.PLACES = [
   { id:"neapolis", cat:"ruta", name:"Siracusa: Parque de Neapolis", addr:"Viale Paradiso, Siracusa", lat:37.0750, lng:15.2780, note:"Teatro griego y la Oreja de Dionisio." },
   { id:"noto", cat:"ruta", name:"Noto", addr:"Corso Vittorio Emanuele, Noto", lat:36.8925, lng:15.0697, note:"La capital del barroco siciliano. Combina bien con Siracusa en el mismo día." },
   { id:"marzamemi", cat:"ruta", name:"Marzamemi", addr:"Piazza Regina Margherita, Marzamemi", lat:36.7390, lng:15.1180, note:"Pueblo de pescadores en el extremo sur. Atún y atardecer." },
-  { id:"etna-nord", cat:"ruta", name:"Etna Norte (Piano Provenzana)", addr:"Piano Provenzana, Linguaglossa", lat:37.7980, lng:15.0300, note:"La cara norte del volcán, menos turística que Rifugio Sapienza." }
+  { id:"etna-nord", cat:"ruta", name:"Etna Norte (Piano Provenzana)", addr:"Piano Provenzana, Linguaglossa", lat:37.7980, lng:15.0300, note:"La cara norte del volcán, menos turística que Rifugio Sapienza." },
+  { id:"magna-sicily", cat:"otro", name:"Magna Sicily", addr:"Via Giuseppe Garibaldi 42, Catania", lat:37.50202, lng:15.08560, note:"Copas antes de la discoteca. En Via Garibaldi, a 2 min del Duomo." },
+  { id:"gems", cat:"otro", name:"Gems Exclusive Club", addr:"Via Squillaci 5, Catania", lat:37.50574, lng:15.08841, note:"Discoteca junto a Piazza Scammacca. Mirad en su Instagram (@gems_exclusiveclub) qué fiesta hay y si hay lista." },
 ];

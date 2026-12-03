@@ -1,6 +1,6 @@
 # Sicilian Boys
 
-Página web con el mapa real de Sicilia oriental, la posición de Salinero, Braulio y Pomares en tiempo real, los sitios del viaje (Catania y excursiones en coche), que el grupo puede ampliar, la noche y el Match. Se abre desde el móvil con un enlace y se puede añadir a la pantalla de inicio. No pasa por ninguna tienda.
+Página web con el mapa real de Sicilia oriental, la posición de Salinero, Braulio y Pomares en tiempo real, los sitios del viaje (Catania y excursiones en coche), que el grupo puede ampliar, el plan y el Match. Se abre desde el móvil con un enlace y se puede añadir a la pantalla de inicio. No pasa por ninguna tienda.
 
 **Enlace para el grupo: https://sicilian-boys.netlify.app/**
 
@@ -12,11 +12,11 @@ Funciona fuera del visor de claude.ai porque ese visor bloquea la ubicación del
 
 | Archivo | Qué es |
 |---|---|
-| `index.html` | La página completa (mapa, posiciones, sitios, noche, match, gastos, coche, tiempo, traductor). |
+| `index.html` | La página completa (mapa, posiciones, sitios, plan, match, gastos, coche, tiempo, traductor). |
 | `sw.js` | Service worker: guarda la app y el mapa para abrirla sin cobertura y muestra los avisos. |
 | `places.js` | Lista de sitios de respaldo, solo para la copia sin servidor. |
 | `../netlify/lib/seed-places.mjs` | Los 34 sitios iniciales que el servidor copió al empezar. Los sitios reales se editan desde la app. |
-| `../netlify/functions/sync.mjs` | El pequeño servidor que guarda posiciones, sitios, puntuaciones, matches, gastos y el coche del grupo en Netlify. |
+| `../netlify/functions/sync.mjs` | El pequeño servidor que guarda posiciones, sitios, plan, matches, gastos y el coche del grupo en Netlify. |
 | `../netlify/lib/seed-plan.mjs` | El planning inicial y los sitios que añade al mapa. Después se edita desde la app. |
 | `../netlify/lib/push.mjs` | Los avisos al móvil (Web Push). Las claves las crea el servidor y las guarda en Netlify Blobs. |
 | `../netlify/lib/maps.mjs` | El buscador: Google, Foursquare o TomTom si hay clave, si no OpenStreetMap; y lectura de enlaces de Maps. |
@@ -47,12 +47,11 @@ Importante en iPhone: la posición solo se envía mientras la página está abie
 
 ## Cómo se usa
 
-- **Sitios editables**: los sitios ya no son una lista fija. Viven en el servidor (empezaron con los 34 del plan) y cualquiera de los tres puede añadir, editar o eliminar. "Añadir" pide nombre, categoría (Ver, Comer, Noche, Excursión u Otro), ubicación y una nota. La ubicación se elige con "Aquí" (tu posición), "Mapa" (se mueve el mapa bajo un pin rojo fijo y se toca "Usar esta ubicación"; se abre en Catania si estás lejos de Sicilia) o "Buscar" (nombre, dirección o enlace de Google Maps). Para editar o eliminar, abre el sitio y toca el botón de los tres puntos. Los cambios les llegan a los demás en unos segundos.
-- **Noche**: el botón morado "Noche" muestra el ranking de locales y los que faltan por puntuar. Cada uno puntúa del 1 al 5 música, ambiente, gente, precio de las copas y cola; la nota es la media del grupo. "Añadir local" crea un sitio de noche nuevo.
+- **Sitios editables**: los sitios ya no son una lista fija. Viven en el servidor (empezaron con los 34 del plan) y cualquiera de los tres puede añadir, editar o eliminar. "Añadir" pide nombre, categoría (Ver, Comer, Excursión u Otro), ubicación y una nota. La ubicación se elige con "Aquí" (tu posición), "Mapa" (se mueve el mapa bajo un pin rojo fijo y se toca "Usar esta ubicación"; se abre en Catania si estás lejos de Sicilia) o "Buscar" (nombre, dirección o enlace de Google Maps). Para editar o eliminar, abre el sitio y toca el botón de los tres puntos. Los cambios les llegan a los demás en unos segundos.
 - **Casa**: el alojamiento, Dimora Lucia Majorana (Piazza Angelo Majorana 4), está marcado con un pin negro grande. El botón "Casa" de la ficha inferior lo centra y da la ruta de vuelta, andando o en coche según la distancia.
 - **Match**: el botón rosa "Match" abre el ranking de la noche de Salinero, Braulio y Pomares (Lío 1, Manuela 3, Sexo 5 puntos) y el historial. "Apuntar match" guarda nombre, Instagram, resultado, noche, foto y nota. Solo quien lo apuntó puede eliminarlo. Ojo: sin PIN, cualquiera con el enlace podría verlo.
-- **Plan**: el planning del viaje por días (viernes 4, sábado 5 y domingo 6), con las paradas en orden cronológico: hora, título y nota. Tocando el icono de una parada se marca como hecha para los tres; tocando la parada se ve su ficha, con "Cómo llegar", su sitio en el mapa y editar o eliminar. "Añadir parada" pide título, día, hora, sitio (opcional), tipo y nota. Durante el viaje se resalta la parada en curso y el botón muestra la hora de la siguiente; antes, los días que faltan. El planning está en `../netlify/lib/seed-plan.mjs`; el servidor lo copia una vez por versión (`PLAN_VERSION`), junto con los sitios que le falten al mapa. Al subir la versión se sustituyen las paradas anteriores que nadie haya editado ni marcado; las vuestras se conservan. La versión 2 es el planning revisado con horarios de invierno y agrupado por zonas. No incluye datos de reservas: esos se añaden editando cada parada en la app.
-- **Botones de la ficha**: Casa, Plan, Coche, Noche, Match, Gastos, Tiempo, Traducir y Añadir. La fila se desliza hacia los lados. Debajo de algunos sale un dato: cuántos hay en casa, a qué distancia está el coche, tu saldo de gastos y la temperatura en Catania.
+- **Plan**: el planning del viaje por días (04/12/2026, 05/12/2026 y 06/12/2026), con las paradas en orden cronológico; lo que pasa de madrugada (antes de las 5:00) va al final del día anterior: hora, título y nota. Tocando el icono de una parada se marca como hecha para los tres; tocando la parada se ve su ficha, con "Cómo llegar", su sitio en el mapa y editar o eliminar. "Añadir parada" pide título, día, hora, sitio (opcional), tipo y nota. Durante el viaje se resalta la parada en curso y el botón muestra la hora de la siguiente; antes, los días que faltan. El planning está en `../netlify/lib/seed-plan.mjs`; el servidor lo copia una vez por versión (`PLAN_VERSION`), junto con los sitios que le falten al mapa. Al subir la versión se sustituyen las paradas anteriores que nadie haya editado ni marcado; las vuestras se conservan. La versión 2 es el planning revisado con horarios de invierno y agrupado por zonas. No incluye datos de reservas: esos se añaden editando cada parada en la app.
+- **Botones de la ficha**: Casa, Plan, Coche, Match, Gastos, Tiempo, Traducir y Añadir. La fila se desliza hacia los lados. Debajo de algunos sale un dato: cuántos hay en casa, a qué distancia está el coche, tu saldo de gastos y la temperatura en Catania.
 - **Coche**: "Aparqué aquí" guarda dónde está el coche (o "Elegir en el mapa"). Sale un pin azul para los tres y la ficha del coche tiene "Volver al coche" con la ruta en Google Maps. Con la papelera se quita.
 - **Gastos**, como Tricount. Pestaña "Gastos": "Mis gastos" (tu parte) y "Total del grupo", y la lista por días. Cada gasto lleva título, importe, fecha, categoría, quién pagó y para quién: a partes iguales (se marcan las personas; los céntimos sueltos se van turnando, como en Tricount: 100 € entre tres son 33,34 + 33,33 + 33,33) o por importes (cada uno su cantidad; la app avisa si no cuadra con el total). También se apuntan transferencias (dinero que uno da a otro). Tocando un gasto se ve el desglose y se puede editar o eliminar. Pestaña "Saldos": quién debe y a quién le deben, con barras, y "Cómo saldar las cuentas" con el mínimo de pagos; "Saldado" apunta la transferencia.
 - **Tiempo**: ahora y los próximos días en Catania, el Etna (1.900 m, con la nieve prevista), Taormina y Siracusa. Desde unos 15 días antes muestra en naranja los días del viaje. Datos de Open-Meteo, gratis y sin clave.
@@ -71,7 +70,7 @@ Importante en iPhone: la posición solo se envía mientras la página está abie
 - **Al tocar un sitio**, la ficha se convierte en su tarjeta: botón negro "Ir en coche" si está a más de 3 km o "Ir a pie" si está cerca, ambos con la ruta en Google Maps, y "Ver en Maps".
 - **Al tocar a un amigo**, en el mapa o en sus iniciales arriba a la derecha, ves hace cuánto se actualizó y un botón para ir hasta él.
 - **Botones redondos**: 3D inclina el mapa y levanta los edificios; el de personas encuadra a todos; la flecha te sigue. Si la ficha ocupa casi toda la pantalla, se ocultan para no tapar los filtros.
-- **Filtros arriba**: Ver, Comer, Noche, Excursiones y Otros. Al tocar uno, el mapa encuadra esos sitios y la ficha muestra su lista, de más cerca a más lejos (en Noche, con la nota del grupo). La X o "Todo" vuelven a los botones.
+- **Filtros arriba**: Ver, Comer, Excursiones y Otros. Al tocar uno, el mapa encuadra esos sitios y la ficha muestra su lista, de más cerca a más lejos. La X o "Todo" vuelven a los botones.
 - El mapa usa el tema claro u oscuro del móvil.
 
 ## Buscador: claves opcionales
@@ -86,7 +85,7 @@ Sin clave, el buscador usa OpenStreetMap, que no tiene todos los locales (por ej
 
 ## Si algo falla
 
-- Si "Añadir", Noche o Match dicen "Disponible solo en sicilian-boys.netlify.app", la app se ha abierto desde otra dirección: abre https://sicilian-boys.netlify.app/ (y vuelve a añadirla a la pantalla de inicio si el icono es antiguo). Sin cobertura al abrirla ya no pasa: entra en modo grupo y reintenta sola.
+- Si "Añadir", Plan o Match dicen "Disponible solo en sicilian-boys.netlify.app", la app se ha abierto desde otra dirección: abre https://sicilian-boys.netlify.app/ (y vuelve a añadirla a la pantalla de inicio si el icono es antiguo). Sin cobertura al abrirla ya no pasa: entra en modo grupo y reintenta sola.
 
 - La ficha dice "Modo individual": estás en una copia de la web sin servidor. Abre el enlace de Netlify.
 - "Sin conexión con el grupo, reintentando…": no hay cobertura o Netlify no responde. La web reintenta sola.

@@ -13,8 +13,7 @@ const STALE_MS = 6 * 3600e3;             // posiciones de hace más de 6 h se bo
 const LEVELS = { lio: ['Lío', 1], manuela: ['Manuela', 3], sexo: ['Sexo', 5] };
 const DAYS = ['04', '05', '06'];
 const MAX_PHOTO = 1_500_000;             // bytes de la foto ya comprimida en el móvil
-const PLACE_CATS = ['ver', 'comer', 'noche', 'ruta', 'otro'];
-const CRIT = ['musica', 'ambiente', 'gente', 'precio', 'cola'];
+const PLACE_CATS = ['ver', 'comer', 'ruta', 'otro'];
 const GID = /^[A-Za-z0-9_-]{10,300}$/;     // id de sitio de Google Maps
 const CATANIA = [37.5045, 15.0862];
 const HOME = { lat: 37.50528, lng: 15.09368 };   // Dimora Lucia Majorana
@@ -244,16 +243,6 @@ export async function handle(req, store, later = p => p.catch(e => console.warn(
   if (b.action === 'subscribe') return (await saveSub(store, g, str(b.by, 40), b.sub)) ? json({ ok: true }) : json({ error: 'sub' }, 400);
   if (b.action === 'unsubscribe') { if (typeof b.endpoint === 'string') await dropSub(store, g, b.endpoint); return json({ ok: true }); }
   if (b.action === 'testPush') return json({ ok: await notifyOne(store, g, b.endpoint, { title: 'Avisos activados', body: 'Así te llegarán los matches, los gastos y quién llega a casa.', tag: 'prueba' }) });
-  // Puntuaciones de la noche: una por persona y local en `${g}/r/<lugar>/<persona>`.
-  if (b.action === 'ratings') return json({ now, ratings: await readPrefix(store, `${g}/r/`, 0) });
-  if (b.action === 'rate') {
-    if (!ID.test(b.place || '') || !ID.test(b.by || '')) return json({ error: 'id' }, 400);
-    const sc = {};
-    for (const k of CRIT) { const v = b.scores && b.scores[k]; if (Number.isInteger(v) && v >= 1 && v <= 5) sc[k] = v; }
-    if (!Object.keys(sc).length) return json({ error: 'scores' }, 400);
-    await store.setJSON(`${g}/r/${b.place}/${b.by}`, { ...sc, t: now });
-    return json({ ok: true });
-  }
   if (b.action !== 'sync') return json({ error: 'action' }, 400);
 
   const me = b.me;

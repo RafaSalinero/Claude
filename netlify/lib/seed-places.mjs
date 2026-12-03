@@ -80,7 +80,7 @@ export default [
   "addr": "Via Museo Biscari 16, Catania",
   "lat": 37.5020486,
   "lng": 15.0901742,
-  "note": "El palacio barroco más bonito de Catania. La fachada de la terraza se ve gratis desde Via Dusmet, de camino a Nü Dogana. El interior solo se visita reservando antes."
+  "note": "El palacio barroco más bonito de Catania. La fachada de la terraza se ve gratis desde Via Dusmet. El interior solo se visita reservando antes."
  },
  {
   "id": "stesicoro",
@@ -162,60 +162,6 @@ export default [
   "lat": 37.5013,
   "lng": 15.0862,
   "note": "Pescado del mercado. Reservar. Verificar horarios."
- },
- {
-  "id": "santa-filomena",
-  "cat": "noche",
-  "name": "Via Santa Filomena",
-  "addr": "Via Santa Filomena",
-  "lat": 37.5103617,
-  "lng": 15.0864555,
-  "note": "Bares para empezar la noche."
- },
- {
-  "id": "scammacca",
-  "cat": "noche",
-  "name": "Piazza Scammacca",
-  "addr": "Piazza Scammacca",
-  "lat": 37.5037572,
-  "lng": 15.0889006,
-  "note": "Terrazas y copas, ambiente joven."
- },
- {
-  "id": "gemmellaro",
-  "cat": "noche",
-  "name": "Via Gemmellaro",
-  "addr": "Via Gemmellaro",
-  "lat": 37.5094203,
-  "lng": 15.0866073,
-  "note": "Bares y pubs hasta tarde, al lado de Via Santa Filomena."
- },
- {
-  "id": "via-garibaldi",
-  "cat": "noche",
-  "name": "Via Garibaldi y Piazza Mazzini",
-  "addr": "Piazza Giuseppe Mazzini, Catania",
-  "lat": 37.5018048,
-  "lng": 15.084921,
-  "note": "La zona de moda: Via Garibaldi, Via Gisira y Via Dottore, junto a Piazza Mazzini y a 2 min del Duomo. Gente joven en la calle y bares baratos. De madrugada a veces hay jaleo: id juntos."
- },
- {
-  "id": "piazza-teatro-massimo",
-  "cat": "noche",
-  "name": "Piazza Teatro Massimo",
-  "addr": "Piazza Vincenzo Bellini, Catania",
-  "lat": 37.5043014,
-  "lng": 15.0908316,
-  "note": "Plaza delante del teatro, con bares al lado en Via Landolina. Su nombre oficial es Piazza Vincenzo Bellini. A 2 min a pie de Piazza Scammacca y a 10 de Via Gemmellaro."
- },
- {
-  "id": "mercati-generali",
-  "cat": "noche",
-  "name": "Mercati Generali",
-  "addr": "SS 417 Catania-Gela, km 69",
-  "lat": 37.442,
-  "lng": 15.005,
-  "note": "Discoteca fuera de la ciudad, en taxi. Ubicación aproximada, verificar."
  },
  {
   "id": "aeropuerto",

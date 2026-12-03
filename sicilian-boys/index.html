@@ -296,8 +296,9 @@ body.fabs-off .fabs{opacity:0;pointer-events:none}
 .wx-now .e{font-size:34px;line-height:1}
 .wx-now b{display:block;font-family:var(--font-d);font-size:28px;line-height:32px}
 .wx-now .s{font-size:14px;color:var(--label2)}
-.wx-day{display:grid;grid-template-columns:62px 28px 1fr auto;align-items:center;gap:8px;padding:10px 16px;border-top:.5px solid var(--sep);font-size:15px}
+.wx-day{display:grid;grid-template-columns:auto 28px 1fr auto;align-items:center;gap:8px;padding:10px 16px;border-top:.5px solid var(--sep);font-size:15px}
 .wx-day .s{font-size:13px;color:var(--label2)}
+.wx-day>:first-child{white-space:nowrap}
 .wx-day .mm{font-weight:600;font-variant-numeric:tabular-nums}
 .wx-day.trip{background:rgba(255,149,0,.13)}
 #who .pav{width:46px;height:46px;font-size:18px}
@@ -370,13 +371,12 @@ body.fabs-off .fabs{opacity:0;pointer-events:none}
 const NETLIFY_URL = 'https://sicilian-boys.netlify.app/';
 if (/github\.io$/.test(location.hostname)) { location.replace(NETLIFY_URL); return; }
 const CATANIA = { lat:37.5045, lng:15.0862 };
-const CATS = { ver:'Ver', comer:'Comer', noche:'Noche', ruta:'Excursiones', otro:'Otros' };
-const CAT_FORM = [['ver','Ver'],['comer','Comer'],['noche','Noche'],['ruta','Excursión'],['otro','Otro']];
-const CRIT = [['musica','Música'],['ambiente','Ambiente'],['gente','Gente'],['precio','Precio copas'],['cola','Cola y entrada']];
+const CATS = { ver:'Ver', comer:'Comer', ruta:'Excursiones', otro:'Otros' };
+const CAT_FORM = [['ver','Ver'],['comer','Comer'],['ruta','Excursión'],['otro','Otro']];
 const CAT_LONG = { ver:'Qué ver', comer:'Dónde comer', noche:'Noche', ruta:'Excursión en coche', otro:'Sitio del grupo', extra:'Sitio del grupo', casa:'Nuestro alojamiento' };
 // Alojamiento del grupo. Coordenadas del centro de la plaza (OpenStreetMap); el portal 4 está en ella.
 const HOME = { id:'casa', cat:'casa', name:'Dimora Lucia Majorana', addr:'Piazza Angelo Majorana 4, Catania', lat:37.50528, lng:15.09368, note:'Piazza Angelo Majorana 4' };
-const DAYS = [['04', 'Vie 4'], ['05', 'Sáb 5'], ['06', 'Dom 6']];
+const DAYS = [['04', 'Vie 04/12/2026'], ['05', 'Sáb 05/12/2026'], ['06', 'Dom 06/12/2026']];
 const LEVELS = { lio:['Lío', 1, '#ff9500'], manuela:['Manuela', 3, '#af52de'], sexo:['Sexo', 5, '#ff2d55'] };
 const ICON = {
   eye:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l9.5 5V10h-19V7.5zM4.5 11h2.6v6.5H4.5zm4.2 0h2.6v6.5H8.7zm4 0h2.6v6.5h-2.6zm4.2 0h2.6v6.5h-2.6zM3 18.5h18V21H3z"/></svg>',
@@ -462,7 +462,7 @@ paintTheme();
 
 // ---------- state ----------
 const S = { me:{ id:null, name:'' }, group:null, db:null, sharing:false, watchId:null, lastSent:0, lastPos:null,
-  peers:{}, peerMarkers:{}, meMarker:null, placeMarkers:[], extraPins:{}, places:{}, placesLoaded:false, plv:null, ratings:{}, filter:'all', is3d:false, picking:false, selected:null };
+  peers:{}, peerMarkers:{}, meMarker:null, placeMarkers:[], extraPins:{}, places:{}, placesLoaded:false, plv:null, filter:'all', is3d:false, picking:false, selected:null };
 const cfgOk = () => window.FIREBASE_CONFIG && typeof FIREBASE_CONFIG.apiKey === 'string' && !/^PEGA|^TU_|^YOUR_/i.test(FIREBASE_CONFIG.apiKey) && FIREBASE_CONFIG.databaseURL;
 const origin = () => S.lastPos || CATANIA;
 
@@ -661,7 +661,7 @@ function renderCard(){
   if (sel && sel.type === 'place'){
     const p = sel.p; const d = directions(p);
     body.replaceChildren(h('div', { style:'display:flex;flex-direction:column;gap:12px' },
-      h('div', { class:'ph' }, h('div', { class:'grow' }, h('h2', {}, p.name), h('div', { class:'sub' }, [p.temp ? (p.cat !== 'otro' ? CATS[p.cat] : null) : CAT_LONG[p.cat], p.cat === 'noche' && nightScore(p.id) ? '★ ' + fmt1(nightScore(p.id).avg) + ' (' + nightScore(p.id).n + ')' : null, p.cat === 'casa' && atHome(S.lastPos) ? 'estás en casa' : fmtKm(kmFrom(origin(), p)) + (S.lastPos ? ' de ti' : ' de Catania')].filter(Boolean).join(' · ')), p.addr && p.cat !== 'casa' ? h('div', { class:'sub' }, p.addr) : null, p.cat === 'casa' ? h('div', { class:'sub' }, (S.atHome && S.atHome.length) ? 'En casa: ' + S.atHome.join(', ') : 'No hay nadie en casa') : null, p.note ? h('div', { class:'note' }, p.note) : null, p.by ? h('div', { class:'sub' }, 'Añadido por ' + p.by) : null),
+      h('div', { class:'ph' }, h('div', { class:'grow' }, h('h2', {}, p.name), h('div', { class:'sub' }, [p.temp ? (p.cat !== 'otro' ? CATS[p.cat] : null) : CAT_LONG[p.cat], p.cat === 'casa' && atHome(S.lastPos) ? 'estás en casa' : fmtKm(kmFrom(origin(), p)) + (S.lastPos ? ' de ti' : ' de Catania')].filter(Boolean).join(' · ')), p.addr && p.cat !== 'casa' ? h('div', { class:'sub' }, p.addr) : null, p.cat === 'casa' ? h('div', { class:'sub' }, (S.atHome && S.atHome.length) ? 'En casa: ' + S.atHome.join(', ') : 'No hay nadie en casa') : null, p.note ? h('div', { class:'note' }, p.note) : null, p.by ? h('div', { class:'sub' }, 'Añadido por ' + p.by) : null),
         p.cat !== 'casa' && !p.temp && netlifyOn() ? h('button', { class:'circle', type:'button', 'aria-label':'Editar o eliminar', html: ICON.more, onclick: () => placeActions(p) }) : null,
         h('button', { class:'circle', type:'button', 'aria-label':'Cerrar', html: ICON.x, onclick: () => select(null) })),
       p.temp ? (netlifyOn() ? h('button', { class:'btn-primary', type:'button', html: ICON.plus + '<span>Añadir al grupo</span>', onclick: () => openPlaceForm({ cat: p.cat, name: p.name, addr: p.addr || '', lat: p.lat, lng: p.lng, gid: p.gid || '', where: p.addr || p.name }) }) : null)
@@ -669,8 +669,7 @@ function renderCard(){
       h('div', { class:'btn-row' },
         h('a', { class:'btn-sec', href: mapsHref(p), target:'_blank', rel:'noopener', html: ICON.map + '<span>Ver en Maps</span>' }),
         p.temp ? h('a', { class:'btn-sec', href: d.href, target:'_blank', rel:'noopener', html: (d.far ? ICON.car : ICON.walk) + '<span>' + (d.far ? 'Ir en coche' : 'Ir a pie') + '</span>' })
-        : p.cat === 'noche' && netlifyOn() ? h('button', { class:'btn-sec', type:'button', html: ICON.star + '<span>Puntuar</span>', onclick: () => openRate(p) })
-          : h('button', { class:'btn-sec', type:'button', html: ICON.arrow + '<span>Centrar</span>', onclick: () => map.flyTo({ center:[p.lng, p.lat], zoom: Math.max(map.getZoom(), 15.5) }) }))));
+        : h('button', { class:'btn-sec', type:'button', html: ICON.arrow + '<span>Centrar</span>', onclick: () => map.flyTo({ center:[p.lng, p.lat], zoom: Math.max(map.getZoom(), 15.5) }) }))));
     return;
   }
   if (sel && sel.type === 'car'){
@@ -701,19 +700,17 @@ function renderCard(){
       tile('casa', 'Casa', goHome, 'homeTileN', (S.atHome && S.atHome.length) ? S.atHome.length + ' en casa' : ''),
       tile('plan', 'Plan', () => openPlan(), 'planTileN', planText()),
       tile('coche', 'Coche', carTile, 'carTileN', carText()),
-      tile('noche', 'Noche', openNoche),
       tile('match', 'Match', openNight),
       tile('gastos', 'Gastos', () => openGastos(), 'expTileN', expText()),
       tile('tiempo', 'Tiempo', openWeather, 'wxTileN', wxText()),
       tile('traducir', 'Traducir', openTranslator),
       tile('anadir', 'Añadir', () => openPlaceForm(null)))));
 }
-// Lista de la categoría elegida arriba (Ver, Comer, Noche, Excursiones u Otros), de más cerca a más lejos.
+// Lista de la categoría elegida arriba (Ver, Comer, Excursiones u Otros), de más cerca a más lejos.
 function filterList(){
   const ps = allPlaces().filter(p => S.filter === 'otro' ? isOther(p) : p.cat === S.filter).sort((a, b) => kmFrom(origin(), a) - kmFrom(origin(), b));
-  const row = p => { const sc = p.cat === 'noche' && nightScore(p.id);
-    return h('button', { class:'lrow', type:'button', onclick: () => { select({ type:'place', p }); reveal(p.lng, p.lat); } }, h('span', { class:'ico' + (isOther(p) ? ' extra' : ''), html: PIN_ICON[p.cat] || ICON.star }),
-      h('span', { class:'body' }, h('span', { class:'grow' }, h('span', { class:'t', style:'display:block' }, p.name), h('span', { class:'s', style:'display:block' }, [sc ? '★ ' + fmt1(sc.avg) : null, fmtKm(kmFrom(origin(), p)), p.addr || null].filter(Boolean).join(' · '))), h('span', { class:'chev', html: ICON.chev }))); };
+  const row = p => h('button', { class:'lrow', type:'button', onclick: () => { select({ type:'place', p }); reveal(p.lng, p.lat); } }, h('span', { class:'ico' + (isOther(p) ? ' extra' : ''), html: PIN_ICON[p.cat] || ICON.star }),
+      h('span', { class:'body' }, h('span', { class:'grow' }, h('span', { class:'t', style:'display:block' }, p.name), h('span', { class:'s', style:'display:block' }, [fmtKm(kmFrom(origin(), p)), p.addr || null].filter(Boolean).join(' · '))), h('span', { class:'chev', html: ICON.chev })));
   return [h('div', { class:'fhead' }, h('span', { class:'ico', html: PIN_ICON[S.filter] || ICON.star }), h('span', { class:'grow' }, h('span', { class:'t' }, CATS[S.filter]), h('span', { class:'s' }, ps.length === 1 ? '1 sitio' : ps.length + ' sitios')),
       h('button', { class:'circle', type:'button', 'aria-label':'Ver todo', html: ICON.x, onclick: () => setFilter('all') })),
     ps.length ? h('div', { class:'list card-list' }, ...ps.map(row)) : empty('No hay sitios', 'Añade uno con «Añadir».')];
@@ -947,9 +944,12 @@ async function loadWeather(force){
   return S.wx;
 }
 const wxText = () => { const n = S.wx && S.wx[0] && S.wx[0].current; return n ? Math.round(n.temperature_2m) + '° ' + wx(n.weather_code)[0] : ''; };
-const WEEKDAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const WEEKDAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+// Fechas siempre como dd/mm/aaaa.
+const fmtDate = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
 const localISO = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-const dayShort = iso => { const d = new Date(iso + 'T12:00:00'); return WEEKDAYS[d.getDay()] + ' ' + d.getDate(); };
+const fmt1 = n => n.toFixed(1).replace('.', ',');
+const dayShort = iso => { const d = new Date(iso + 'T12:00:00'); return WEEKDAYS[d.getDay()] + ' ' + fmtDate(d); };
 async function openWeather(){
   const body = h('div', { style:'display:flex;flex-direction:column;gap:16px' }, h('p', { class:'foot' }, 'Cargando…'));
   openSheet(sheetNav('Tiempo', null, ['Cerrar', closeSheet]), body);
@@ -970,7 +970,7 @@ function drawWeather(body){
         h('span', {}, dd.time[j] === today ? 'Hoy' : dayShort(dd.time[j])), h('span', {}, wx(dd.weather_code[j])[0]),
         h('span', { class:'s' }, [dd.precipitation_probability_max[j] != null ? '💧 ' + dd.precipitation_probability_max[j] + '%' : null, dd.snowfall_sum[j] > 0 ? '❄️ ' + fmt1(dd.snowfall_sum[j]) + ' cm' : null].filter(Boolean).join('  ')),
         h('span', { class:'mm' }, Math.round(dd.temperature_2m_max[j]) + '° / ' + Math.round(dd.temperature_2m_min[j]) + '°'))))];
-  }), h('p', { class:'foot' }, (tripIn ? 'En naranja, los días del viaje.' : 'La previsión del 4 al 6 de diciembre aparecerá a partir del 19 de noviembre.') + ' Datos de Open-Meteo.'));
+  }), h('p', { class:'foot' }, (tripIn ? 'En naranja, los días del viaje.' : 'La previsión del 04/12/2026 al 06/12/2026 aparecerá a partir del 19/11/2026.') + ' Datos de Open-Meteo.'));
 }
 
 // ---------- gastos compartidos, como Tricount ----------
@@ -1010,7 +1010,7 @@ const dateLabel = iso => {
   const y = new Date(); y.setDate(y.getDate() - 1);
   if (iso === localISO()) return 'Hoy';
   if (iso === localISO(y)) return 'Ayer';
-  const d = new Date(iso + 'T12:00:00'); return WEEKDAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+  const d = new Date(iso + 'T12:00:00'); return WEEKDAYS[d.getDay()] + ' ' + fmtDate(d);
 };
 const avatar = id => { const f = face(id, travellerName(id)); f.classList.add('pav'); return f; };
 async function loadExpenses(){ const res = await apiCached({ action:'expenses' }); S.expenses = res.expenses || {}; updateTile('expTileN', expText()); return res; }
@@ -1193,21 +1193,24 @@ async function initPush(){
 const PLAN_KINDS = [['ver', 'Visita', 'eye'], ['comer', 'Comida', 'food'], ['coche', 'Trayecto', 'car'], ['vuelo', 'Vuelo', 'plane'], ['noche', 'Noche', 'moon'], ['otro', 'Otro', 'star']];
 const kindIcon = k => ICON[(PLAN_KINDS.find(x => x[0] === k) || PLAN_KINDS[5])[2]];
 const DAY_LONG = { '04':'viernes 4', '05':'sábado 5', '06':'domingo 6' };
-const tripDay = () => { const t = localISO(); return TRIP_DATES.includes(t) ? t.slice(8) : null; };
 const nowHM = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
-const planOf = day => Object.values(S.plan || {}).filter(x => x.day === day).sort((a, b) => a.time.localeCompare(b.time) || (a.end || '').localeCompare(b.end || '') || a.id.localeCompare(b.id));
+// La madrugada (antes de las 5:00) es el final del día anterior: la discoteca de las 00:30 va al final del viernes.
+const LATE = '05:00';
+const planKey = t => (t < LATE ? '1' : '0') + t;
+const tripDay = () => { const d = new Date(); if (nowHM() < LATE) d.setDate(d.getDate() - 1); const t = localISO(d); return TRIP_DATES.includes(t) ? t.slice(8) : null; };
+const planOf = day => Object.values(S.plan || {}).filter(x => x.day === day).sort((a, b) => planKey(a.time).localeCompare(planKey(b.time)) || (a.end || '').localeCompare(b.end || '') || a.id.localeCompare(b.id));
 const planPlace = id => id === 'casa' ? HOME : (id && S.places[id]) || null;
 // Parada en curso (o la siguiente) del día de hoy, solo durante el viaje.
 function planNow(day){
   if (day !== tripDay()) return null;
-  const now = nowHM(), list = planOf(day);
-  return list.filter(x => x.time <= now && (x.end ? now < x.end : true)).pop() || list.find(x => x.time > now) || null;
+  const now = planKey(nowHM()), list = planOf(day);
+  return list.filter(x => planKey(x.time) <= now && (x.end ? now < planKey(x.end) : true)).pop() || list.find(x => planKey(x.time) > now) || null;
 }
 function planText(){
   const t = localISO();
   if (t < TRIP_DATES[0]){ const n = Math.round((new Date(TRIP_DATES[0] + 'T12:00:00') - new Date(t + 'T12:00:00')) / 864e5); return n === 1 ? 'Mañana' : 'En ' + n + ' días'; }
   const day = tripDay(); if (!day || !S.plan) return '';
-  const next = planOf(day).find(x => !x.done && x.time > nowHM());
+  const next = planOf(day).find(x => !x.done && planKey(x.time) > planKey(nowHM()));
   return next ? next.time : '';
 }
 async function loadPlan(){ const res = await apiCached({ action:'plan' }); S.plan = res.plan || {}; updateTile('planTileN', planText()); return res; }
@@ -1235,7 +1238,7 @@ function planRow(x, isNow){
   return h('div', { class:'lrow prow' + (x.done ? ' done' : '') + (isNow ? ' now' : '') },
     h('span', { class:'tm' }, h('b', {}, x.time), x.end ? h('small', {}, x.end) : null), toggle,
     h('button', { class:'body', type:'button', onclick: () => openStop(x) }, h('span', { class:'grow' },
-      h('span', { class:'t', style:'display:block' }, x.title, isNow ? h('span', { class:'now-tag' }, x.time <= nowHM() ? 'Ahora' : 'Siguiente') : null),
+      h('span', { class:'t', style:'display:block' }, x.title, isNow ? h('span', { class:'now-tag' }, planKey(x.time) <= planKey(nowHM()) ? 'Ahora' : 'Siguiente') : null),
       x.note ? h('span', { class:'s' }, x.note) : null), h('span', { class:'chev', html: ICON.chev })));
 }
 async function setStopDone(x, on){
@@ -1386,66 +1389,6 @@ function endPick(ok){
 }
 $('#pickOk').addEventListener('click', () => endPick(true));
 $('#pickCancel').addEventListener('click', () => endPick(false));
-
-// ---------- noche: puntuar locales ----------
-async function loadRatings(){
-  const res = await apiCached({ action:'ratings' }); const out = {};
-  for (const [k, v] of Object.entries(res.ratings || {})){ const [pid, by] = k.split('/'); (out[pid] ||= {})[by] = v; }
-  S.ratings = out;
-}
-// Recarga las puntuaciones y redibuja la ficha si algo de lo que muestra ha cambiado.
-async function refreshRatings(){
-  const before = JSON.stringify(S.ratings);
-  try { await loadRatings(); } catch (e) { return; }
-  if (JSON.stringify(S.ratings) !== before && (S.filter === 'noche' || (S.selected && S.selected.type === 'place' && S.selected.p.cat === 'noche'))) renderCard();
-}
-function nightScore(pid){
-  const rs = Object.values(S.ratings[pid] || {}); if (!rs.length) return null;
-  const crit = {}; for (const [k] of CRIT){ const vals = rs.map(r => r[k]).filter(v => typeof v === 'number'); if (vals.length) crit[k] = vals.reduce((a, b) => a + b, 0) / vals.length; }
-  const cs = Object.values(crit); if (!cs.length) return null;
-  return { avg: cs.reduce((a, b) => a + b, 0) / cs.length, n: rs.length, crit };
-}
-const fmt1 = n => n.toFixed(1).replace('.', ',');
-async function openNoche(){
-  if (!netlifyOn()) return webOnly();
-  const body = h('div', { style:'display:flex;flex-direction:column;gap:16px' }, h('p', { class:'foot' }, 'Cargando…'));
-  openSheet(sheetNav('Noche', null, ['Cerrar', closeSheet]), body);
-  try { await Promise.all([loadRatings(), S.placesLoaded ? null : loadPlaces()]); drawNoche(body); }
-  catch (e) { console.warn(e); body.replaceChildren(empty('No se pudo cargar', 'Revisa la conexión.', 'sin-conexion')); }
-}
-function drawNoche(body){
-  const ps = allPlaces().filter(p => p.cat === 'noche').map(p => ({ p, sc: nightScore(p.id) }));
-  const rated = ps.filter(x => x.sc).sort((a, b) => b.sc.avg - a.sc.avg), unrated = ps.filter(x => !x.sc).sort((a, b) => a.p.name.localeCompare(b.p.name));
-  const row = (x, i) => { const best = x.sc ? CRIT.filter(([k]) => x.sc.crit[k] != null).sort((a, b) => x.sc.crit[b[0]] - x.sc.crit[a[0]]).slice(0, 2).map(([k, l]) => l + ' ' + fmt1(x.sc.crit[k])).join(' · ') : fmtKm(kmFrom(origin(), x.p));
-    return h('button', { class:'lrow', type:'button', onclick: () => openRate(x.p) }, i != null ? h('span', { class:'rank-n' }, i + 1) : null, h('span', { class:'ico', html: ICON.moon }),
-      h('span', { class:'body' }, h('span', { class:'grow' }, h('span', { class:'t', style:'display:block' }, x.p.name), h('span', { class:'s', style:'display:block' }, best + (x.sc ? ' · ' + x.sc.n + (x.sc.n === 1 ? ' voto' : ' votos') : ''))),
-        x.sc ? h('span', { class:'big' }, fmt1(x.sc.avg)) : null, h('span', { class:'chev', style:'color:var(--label3)', html: ICON.chev }))); };
-  fill(body,
-    h('p', { class:'sec-h' }, 'Ranking'), rated.length ? h('div', { class:'list' }, ...rated.map((x, i) => row(x, i))) : empty('No hay puntuaciones', 'Toca un local para puntuarlo.', 'vacio-noche'),
-    unrated.length ? h('p', { class:'sec-h' }, 'Sin puntuar') : null, unrated.length ? h('div', { class:'list' }, ...unrated.map(x => row(x, null))) : null,
-    h('button', { class:'btn-primary', type:'button', html: ICON.plus + '<span>Añadir local</span>', onclick: () => openPlaceForm({ cat:'noche' }) }),
-    h('p', { class:'foot' }, 'Nota: media del grupo, de 1 a 5.'));
-}
-function openRate(p){
-  if (!netlifyOn()) return webOnly();
-  const mine = { ...((S.ratings[p.id] || {})[S.me.id] || {}) };
-  const rows = CRIT.map(([k, l]) => { const sg = h('div', { class:'seg sm' }, ...[1, 2, 3, 4, 5].map(v => h('button', { type:'button', 'aria-pressed': mine[k] === v ? 'true' : 'false', onclick: e => { mine[k] = v; for (const b of sg.children) b.setAttribute('aria-pressed', b === e.currentTarget ? 'true' : 'false'); } }, v)));
-    return h('div', { class:'lrow' }, h('span', { class:'body' }, h('span', { class:'t grow' }, l), sg)); });
-  const sc = nightScore(p.id); const voters = Object.keys(S.ratings[p.id] || {}).map(travellerName);
-  const save = async e => {
-    const btn = e.currentTarget; if (btn.disabled) return;
-    if (!Object.keys(mine).filter(k => CRIT.some(([c]) => c === k)).length) return toast('Puntúa al menos un criterio');
-    btn.disabled = true; btn.textContent = 'Guardando…';
-    try { await api({ action:'rate', place: p.id, by: S.me.id, scores: mine }); toast('Puntuación guardada'); openNoche(); }
-    catch (err) { toast('No se pudo guardar. Inténtalo de nuevo.'); btn.disabled = false; btn.textContent = 'Guardar'; }
-  };
-  const d = directions(p);
-  openSheet(sheetNav(p.name, ['Noche', openNoche], ['Guardar', save]),
-    h('p', { class:'sec-h' }, 'Tu puntuación'), h('div', { class:'list' }, ...rows),
-    h('p', { class:'foot' }, sc ? 'Media ' + fmt1(sc.avg) + ' · ' + voters.join(', ') : 'No hay puntuaciones'),
-    h('div', { class:'btn-row' }, h('a', { class:'btn-sec', href: d.href, target:'_blank', rel:'noopener', html: (d.far ? ICON.car : ICON.walk) + '<span>Cómo llegar</span>' }),
-      h('button', { class:'btn-sec', type:'button', html: ICON.map + '<span>Ver en el mapa</span>', onclick: () => { closeSheet(); select({ type:'place', p }); reveal(p.lng, p.lat); } })));
-}
 
 // ---------- action sheet ----------
 function actionSheet(title, actions){
@@ -1694,8 +1637,8 @@ async function enter(name, kind){
   S.connecting = false;
   renderCard();
   if (kind === 'netlify'){
-    loadExpenses().catch(() => {}); refreshRatings(); initPush(); loadPlan().catch(() => {});
-    setInterval(() => { if (!document.hidden){ loadExpenses().catch(() => {}); refreshRatings(); if (tripDay()) loadPlan().catch(() => {}); else updateTile('planTileN', planText()); } }, 60e3);
+    loadExpenses().catch(() => {}); initPush(); loadPlan().catch(() => {});
+    setInterval(() => { if (!document.hidden){ loadExpenses().catch(() => {}); if (tripDay()) loadPlan().catch(() => {}); else updateTile('planTileN', planText()); } }, 60e3);
   }
   if (store.get('cl-sharing') === '1') setSharing(true); else startLocating();
 }

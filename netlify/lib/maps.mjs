@@ -8,7 +8,6 @@ const COORD = /^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/;
 const HOSTS = /^(maps\.app\.goo\.gl|goo\.gl|g\.co|(www\.|maps\.)?google\.[a-z]{2,3}(\.[a-z]{2})?|consent\.google\.[a-z]{2,3}|maps\.apple\.com|maps\.apple)$/;
 
 const CAT_RULES = [
-  ['noche', /^(\w+_bar|bar|pub|\w*night_?club|nightlife|biergarten|karaoke|lounge|disco\w*|dance_hall|beach_club|music_venue)$/],
   ['comer', /^(restaurant|\w+_restaurant|cafe|coffee_shop|bakery|pastry|confectionery|food|fast_food|meal_takeaway|ice_cream(_shop)?|bar_and_grill|pizzeria|trattoria|osteria|bistro|gelateria|deli)$/],
   ['ver', /^(\w*tourist_attraction|attraction|museum|art_gallery|viewpoint|scenic_\w+|landmark\w*|church|cathedral|basilica|place_of_worship|monument\w*|memorial|castle|ruins|archaeological_site|historic\w*|plaza|square|park|national_park|beach|natural_feature|volcano|peak)$/],
 ];
