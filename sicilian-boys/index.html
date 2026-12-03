@@ -817,14 +817,42 @@ function openPlaceForm(draft){
     h('button', { class:'btn-sec', type:'button', html: ICON.arrow + '<span>Aquí</span>', onclick: () => { if (!S.lastPos){ toast('Ubicación no disponible'); startLocating(false); return; } d.lat = S.lastPos.lat; d.lng = S.lastPos.lng; d.gid = ''; d.where = 'Tu ubicación actual'; openPlaceForm(d); } }),
     h('button', { class:'btn-sec', type:'button', html: ICON.map + '<span>Mapa</span>', onclick: () => startPick(d, c => { if (c){ d.lat = c.lat; d.lng = c.lng; d.gid = ''; d.where = 'Elegida en el mapa'; } openPlaceForm(d); }) }),
     h('button', { class:'btn-sec', type:'button', html: ICON.search + '<span>Buscar</span>', onclick: () => { searchBox.hidden = false; q.focus(); } }));
+  // Sitio nuevo: se puede meter a la vez en el plan, para cuando vayamos o porque ya hemos ido.
+  let planBox = null;
+  if (!d.id){
+    d.pmode ||= 'no'; d.pday ||= tripDay() || S.planDay || '04';
+    const ptime = h('input', { class:'in', type:'time', id:'plTime', value: d.ptime || '' }), pend = h('input', { class:'in', type:'time', id:'plEnd', value: d.pend || '' });
+    ptime.addEventListener('input', () => { d.ptime = ptime.value; }); pend.addEventListener('input', () => { d.pend = pend.value; });
+    const days = h('div', { class:'seg' }, ...DAYS.map(([k, l]) => h('button', { type:'button', 'aria-pressed': k === d.pday ? 'true' : 'false', onclick: e => { d.pday = k; for (const b of days.children) b.setAttribute('aria-pressed', b === e.currentTarget ? 'true' : 'false'); } }, l)));
+    const fields = h('div', { style:'display:flex;flex-direction:column;gap:12px', hidden: d.pmode === 'no' }, days,
+      h('div', { class:'list' }, h('label', { class:'lrow' }, h('span', { class:'body' }, h('span', { class:'t grow' }, 'Hora'), ptime)), h('label', { class:'lrow' }, h('span', { class:'body' }, h('span', { class:'t grow' }, 'Hasta (opcional)'), pend))));
+    const modes = h('div', { class:'seg' }, ...[['no', 'No'], ['ir', 'Vamos a ir'], ['ido', 'Ya hemos ido']].map(([k, l]) => h('button', { type:'button', 'aria-pressed': k === d.pmode ? 'true' : 'false', onclick: e => {
+      d.pmode = k; fields.hidden = k === 'no'; for (const b of modes.children) b.setAttribute('aria-pressed', b === e.currentTarget ? 'true' : 'false');
+      if (k === 'ido' && !d.ptime && tripDay()){ d.pday = tripDay(); d.ptime = ptime.value = nowHM(); for (const b of days.children) b.setAttribute('aria-pressed', b.textContent === dayLabel(d.pday) ? 'true' : 'false'); }
+    } }, l)));
+    planBox = [h('p', { class:'sec-h' }, 'Plan'), modes, fields];
+  }
   const save = async e => {
     const btn = e.currentTarget; if (btn.disabled) return;
     if (!(d.name || '').trim()) return toast('Añade un nombre');
     if (typeof d.lat !== 'number') return toast('Elige una ubicación');
+    const toPlan = !d.id && d.pmode && d.pmode !== 'no';
+    if (toPlan && !d.ptime) return toast('Añade la hora');
+    if (toPlan && d.pend && planKey(d.pend) <= planKey(d.ptime)) return toast('La hora de fin debe ser posterior');
     btn.disabled = true; btn.textContent = 'Guardando…';
     try {
       const res = await api({ action:'savePlace', by: S.me.name, actor: S.me.id, place:{ id: d.id, cat: d.cat, name: d.name.trim(), addr: (d.addr || '').trim(), note: (d.note || '').trim(), lat: d.lat, lng: d.lng, gid: d.gid || '' } });
-      S.draft = null; closeSheet(); toast(d.id ? 'Sitio guardado' : 'Sitio añadido');
+      let msg = d.id ? 'Sitio guardado' : 'Sitio añadido';
+      if (toPlan){
+        try {
+          const st = await api({ action:'savePlan', item:{ day: d.pday, time: d.ptime, end: d.pend || '', kind: PLAN_KIND_OF[d.cat] || 'otro', title: d.name.trim().slice(0, 60), place: res.id, note: '' } });
+          let item = st.item;
+          if (d.pmode === 'ido') item = (await api({ action:'donePlan', id: st.id, done: true, by: S.me.name })).item;
+          if (S.plan) S.plan[st.id] = item; else loadPlan().catch(() => {});
+          updateTile('planTileN', planText()); msg = d.pmode === 'ido' ? 'Añadido al plan como visitado' : 'Añadido al plan';
+        } catch (err) { console.warn(err); msg = 'Sitio añadido, pero no se pudo meter en el plan'; }
+      }
+      S.draft = null; closeSheet(); toast(msg);
       await loadPlaces(); const np = S.places[res.id]; if (np){ select({ type:'place', p: np }); reveal(np.lng, np.lat); }
     } catch (err) { console.warn(err); toast('No se pudo guardar. Inténtalo de nuevo.'); btn.disabled = false; btn.textContent = 'Guardar'; }
   };
@@ -833,6 +861,7 @@ function openPlaceForm(draft){
     h('p', { class:'sec-h' }, 'Categoría'), seg,
     h('p', { class:'sec-h' }, 'Ubicación'), h('div', { class:'list' }, locRow), locBtns, searchBox,
     h('div', { class:'list' }, h('div', { class:'lrow' }, h('div', { class:'body' }, addr)), h('div', { class:'lrow' }, h('div', { class:'body' }, note))),
+    planBox,
     h('p', { class:'foot' }, 'Visible para todo el grupo.'));
 }
 
@@ -1133,6 +1162,7 @@ async function initPush(){
 }
 
 // ---------- plan del viaje: paradas por día, en orden cronológico ----------
+const PLAN_KIND_OF = { ver:'ver', comer:'comer', ruta:'ver', otro:'otro' };
 const PLAN_KINDS = [['ver', 'Visita', 'eye'], ['comer', 'Comida', 'food'], ['coche', 'Trayecto', 'car'], ['vuelo', 'Vuelo', 'plane'], ['noche', 'Noche', 'moon'], ['otro', 'Otro', 'star']];
 const kindIcon = k => ICON[(PLAN_KINDS.find(x => x[0] === k) || PLAN_KINDS[5])[2]];
 const DAY_LONG = { '04':'viernes 4', '05':'sábado 5', '06':'domingo 6' };
@@ -1218,7 +1248,7 @@ function openStopForm(x){
     const btn = e.currentTarget; if (btn.disabled) return;
     if (!title.value.trim()) return toast('Añade un título');
     if (!time.value) return toast('Añade la hora');
-    if (end.value && end.value <= time.value) return toast('La hora de fin debe ser posterior');
+    if (end.value && planKey(end.value) <= planKey(time.value)) return toast('La hora de fin debe ser posterior');
     btn.disabled = true; btn.textContent = 'Guardando…';
     try {
       const res = await api({ action:'savePlan', item:{ id: x ? x.id : undefined, day: d.day, time: time.value, end: end.value, kind: d.kind, title: title.value.trim(), place: place.value, note: note.value.trim() } });

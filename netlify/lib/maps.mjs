@@ -62,19 +62,34 @@ async function tomtom(key, q, lat, lng) {
   }).filter(p => p.name && km(lat, lng, p.lat, p.lng) < 250);
 }
 
-async function osm(q, lat, lng) {
-  const r = await fetch(`https://photon.komoot.io/api/?limit=12&lat=${lat}&lon=${lng}&q=${encodeURIComponent(q)}`, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(8000) });
+async function photon(q, lat, lng, bbox) {
+  const box = bbox ? '&bbox=' + bbox : '';
+  const r = await fetch(`https://photon.komoot.io/api/?limit=12&lat=${lat}&lon=${lng}${box}&q=${encodeURIComponent(q)}`, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error('photon ' + r.status);
-  const d = await r.json(), seen = new Set();
+  const d = await r.json();
   return (d.features || []).map(f => {
     const p = f.properties || {}, [x, y] = f.geometry.coordinates;
     const street = [p.street, p.housenumber].filter(Boolean).join(' ');
-    return { name: p.name || street || p.city || '', addr: [p.name ? street : '', p.city || p.county].filter(Boolean).join(', '), lat: y, lng: x, cat: catOf([p.osm_value, p.osm_key]) };
-  }).filter(p => {
+    return { name: p.name || street || p.city || '', addr: [p.name ? street : '', p.city || p.county].filter(Boolean).join(', '), lat: y, lng: x, cat: catOf([p.osm_value, p.osm_key]), town: p.osm_key === 'place' };
+  });
+}
+
+// OpenStreetMap ordena por importancia y no por cercanía: "pizzeria" daba pizzerías de Ragusa antes que de Catania.
+// Se busca a la vez en unos 15 km a la redonda y en toda la zona, y se ordena así: pueblos y ciudades (Taormina),
+// lo cercano que contiene todas las palabras buscadas, el resto de la zona y el resto de lo cercano.
+const words = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(w => w.length > 2);
+async function osm(q, lat, lng) {
+  const box = [lng - 0.15, lat - 0.12, lng + 0.15, lat + 0.12].map(v => v.toFixed(4)).join(',');
+  const [near, wide] = await Promise.allSettled([photon(q, lat, lng, box), photon(q, lat, lng)]);
+  if (near.status === 'rejected' && wide.status === 'rejected') throw wide.reason;
+  const N = near.value || [], Wd = (wide.value || []).filter(p => km(lat, lng, p.lat, p.lng) <= 250), qw = words(q);
+  const full = p => { const have = words(p.name + ' ' + p.addr).join(' '); return qw.every(w => have.includes(w)); };
+  const seen = new Set();
+  return [...Wd.filter(p => p.town), ...N.filter(full), ...Wd, ...N].filter(p => {
     const k = p.name + '|' + p.addr;
-    if (!p.name || seen.has(k) || km(lat, lng, p.lat, p.lng) > 250) return false;
+    if (!p.name || seen.has(k)) return false;
     seen.add(k); return true;
-  }).slice(0, 8);
+  }).slice(0, 8).map(({ town, ...p }) => p);
 }
 
 const PROVIDERS = [['google', 'GOOGLE_MAPS_KEY', google], ['foursquare', 'FOURSQUARE_KEY', foursquare], ['tomtom', 'TOMTOM_KEY', tomtom]];
