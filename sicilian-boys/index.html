@@ -292,15 +292,6 @@ body.fabs-off .fabs{opacity:0;pointer-events:none}
 .bal-track i{position:absolute;top:0;bottom:0;border-radius:3px}
 .bal-track i.p{left:50%;background:var(--green)}
 .bal-track i.n{right:50%;background:var(--red)}
-.wx-now{display:flex;align-items:center;gap:12px;padding:12px 16px}
-.wx-now .e{font-size:34px;line-height:1}
-.wx-now b{display:block;font-family:var(--font-d);font-size:28px;line-height:32px}
-.wx-now .s{font-size:14px;color:var(--label2)}
-.wx-day{display:grid;grid-template-columns:auto 28px 1fr auto;align-items:center;gap:8px;padding:10px 16px;border-top:.5px solid var(--sep);font-size:15px}
-.wx-day .s{font-size:13px;color:var(--label2)}
-.wx-day>:first-child{white-space:nowrap}
-.wx-day .mm{font-weight:600;font-variant-numeric:tabular-nums}
-.wx-day.trip{background:rgba(255,149,0,.13)}
 #who .pav{width:46px;height:46px;font-size:18px}
 #who .lrow{min-height:62px}
 .face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
@@ -702,7 +693,6 @@ function renderCard(){
       tile('coche', 'Coche', carTile, 'carTileN', carText()),
       tile('match', 'Match', openNight),
       tile('gastos', 'Gastos', () => openGastos(), 'expTileN', expText()),
-      tile('tiempo', 'Tiempo', openWeather, 'wxTileN', wxText()),
       tile('traducir', 'Traducir', openTranslator),
       tile('anadir', 'Añadir', () => openPlaceForm(null)))));
 }
@@ -919,59 +909,12 @@ function carTile(){
   actionSheet('Coche', [{ label:'Aparqué aquí', onclick: parkHere }, { label:'Elegir en el mapa', onclick: parkOnMap }]);
 }
 
-// ---------- tiempo: Open-Meteo, gratis y sin clave ----------
-const WX_PLACES = [['Catania', 37.5027, 15.0873, 20], ['Etna (1.900 m)', 37.6995, 14.9996, 1910], ['Taormina', 37.8516, 15.2853, 200], ['Siracusa', 37.0600, 15.2930, 10]];
-const WX = { 0:['☀️','Despejado'], 1:['🌤️','Casi despejado'], 2:['⛅','Nubes y claros'], 3:['☁️','Nublado'], 45:['🌫️','Niebla'], 48:['🌫️','Niebla'],
-  51:['🌦️','Llovizna'], 53:['🌦️','Llovizna'], 55:['🌧️','Llovizna fuerte'], 56:['🌧️','Llovizna helada'], 57:['🌧️','Llovizna helada'],
-  61:['🌧️','Lluvia débil'], 63:['🌧️','Lluvia'], 65:['🌧️','Lluvia fuerte'], 66:['🌧️','Lluvia helada'], 67:['🌧️','Lluvia helada'],
-  71:['🌨️','Nieve débil'], 73:['🌨️','Nieve'], 75:['❄️','Nieve fuerte'], 77:['🌨️','Granizo fino'], 80:['🌦️','Chubascos'], 81:['🌧️','Chubascos'], 82:['⛈️','Chubascos fuertes'],
-  85:['🌨️','Chubascos de nieve'], 86:['❄️','Chubascos de nieve'], 95:['⛈️','Tormenta'], 96:['⛈️','Tormenta con granizo'], 99:['⛈️','Tormenta con granizo'] };
-const wx = c => WX[c] || ['🌡️', 'Sin datos'];
+// ---------- fechas ----------
 const TRIP_DATES = ['2026-12-04', '2026-12-05', '2026-12-06'];
-async function loadWeather(force){
-  let c = null; try { c = JSON.parse(store.get('sb-wx') || 'null'); } catch { c = null; }
-  if (c && !force && Date.now() - c.t < 30 * 60e3) S.wx = c.d;
-  else {
-    try {
-      const q = k => WX_PLACES.map(pl => pl[k]).join(',');
-      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q(1)}&longitude=${q(2)}&elevation=${q(3)}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum&timezone=Europe%2FRome&forecast_days=16`, { signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const d = await r.json(); S.wx = Array.isArray(d) ? d : [d];
-      store.set('sb-wx', JSON.stringify({ t: Date.now(), d: S.wx }));
-    } catch (e) { console.warn('tiempo', e); if (c) S.wx = c.d; }
-  }
-  updateTile('wxTileN', wxText());
-  return S.wx;
-}
-const wxText = () => { const n = S.wx && S.wx[0] && S.wx[0].current; return n ? Math.round(n.temperature_2m) + '° ' + wx(n.weather_code)[0] : ''; };
 const WEEKDAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 // Fechas siempre como dd/mm/aaaa.
 const fmtDate = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
 const localISO = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-const fmt1 = n => n.toFixed(1).replace('.', ',');
-const dayShort = iso => { const d = new Date(iso + 'T12:00:00'); return WEEKDAYS[d.getDay()] + ' ' + fmtDate(d); };
-async function openWeather(){
-  const body = h('div', { style:'display:flex;flex-direction:column;gap:16px' }, h('p', { class:'foot' }, 'Cargando…'));
-  openSheet(sheetNav('Tiempo', null, ['Cerrar', closeSheet]), body);
-  if (S.wx) drawWeather(body);          // lo guardado primero; se actualiza al llegar la previsión
-  await loadWeather();
-  drawWeather(body);
-}
-function drawWeather(body){
-  if (!S.wx || !S.wx[0] || !S.wx[0].daily) return fill(body, empty('No se pudo cargar', 'Revisa la conexión.', 'sin-conexion'));
-  const today = localISO(), tripIn = TRIP_DATES.some(d => S.wx[0].daily.time.includes(d));
-  fill(body, ...S.wx.flatMap((w, i) => {
-    const n = w.current, dd = w.daily;
-    let days = dd.time.map((t, j) => j).filter(j => tripIn ? TRIP_DATES.includes(dd.time[j]) : dd.time[j] >= today).slice(0, 5);
-    if (!days.length) days = dd.time.map((t, j) => j).slice(0, 5);   // fecha del móvil fuera del rango de la previsión
-    return [h('p', { class:'sec-h' }, WX_PLACES[i][0]), h('div', { class:'list' },
-      h('div', { class:'wx-now' }, h('span', { class:'e' }, wx(n.weather_code)[0]), h('span', { class:'grow' }, h('b', {}, Math.round(n.temperature_2m) + '°'), h('span', { class:'s' }, 'Ahora · ' + wx(n.weather_code)[1]))),
-      ...days.map(j => h('div', { class:'wx-day' + (TRIP_DATES.includes(dd.time[j]) ? ' trip' : '') },
-        h('span', {}, dd.time[j] === today ? 'Hoy' : dayShort(dd.time[j])), h('span', {}, wx(dd.weather_code[j])[0]),
-        h('span', { class:'s' }, [dd.precipitation_probability_max[j] != null ? '💧 ' + dd.precipitation_probability_max[j] + '%' : null, dd.snowfall_sum[j] > 0 ? '❄️ ' + fmt1(dd.snowfall_sum[j]) + ' cm' : null].filter(Boolean).join('  ')),
-        h('span', { class:'mm' }, Math.round(dd.temperature_2m_max[j]) + '° / ' + Math.round(dd.temperature_2m_min[j]) + '°'))))];
-  }), h('p', { class:'foot' }, (tripIn ? 'En naranja, los días del viaje.' : 'La previsión del 04/12/2026 al 06/12/2026 aparecerá a partir del 19/11/2026.') + ' Datos de Open-Meteo.'));
-}
 
 // ---------- gastos compartidos, como Tricount ----------
 const EXP_CATS = [['comida', 'Comida', '🍝'], ['copas', 'Copas', '🍹'], ['coche', 'Coche', '⛽'], ['casa', 'Alojamiento', '🏠'], ['entradas', 'Entradas', '🎟️'], ['compras', 'Compras', '🛒'], ['otros', 'Otros', '💶']];
@@ -1643,7 +1586,7 @@ async function enter(name, kind){
   if (store.get('cl-sharing') === '1') setSharing(true); else startLocating();
 }
 function enterLocal(name){ enterCommon(name); startLocating(); }
-loadWeather().catch(() => {}); setInterval(() => loadWeather().catch(() => {}), 30 * 60e3);
+try { localStorage.removeItem('sb-wx'); } catch {}   // previsión guardada de cuando había Tiempo
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e));
 renderCard();
 const gate = $('#gateForm');

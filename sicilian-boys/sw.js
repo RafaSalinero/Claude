@@ -1,6 +1,6 @@
 // Service worker de Sicilian Boys: abre la app y el mapa sin cobertura y muestra los avisos del grupo.
-const APP = 'sb-app-v2', MAP = 'sb-map-v1';
-const PUMAS = ['casa', 'plan', 'coche', 'match', 'gastos', 'tiempo', 'traducir', 'anadir', 'vacio-match', 'vacio-buscar', 'vacio-gastos', 'sin-conexion'];
+const APP = 'sb-app-v3', MAP = 'sb-map-v1';
+const PUMAS = ['casa', 'plan', 'coche', 'match', 'gastos', 'traducir', 'anadir', 'vacio-match', 'vacio-buscar', 'vacio-gastos', 'sin-conexion'];
 const SHELL = ['./', 'index.html', 'map-style.js', 'places.js', 'config.js', 'manifest.webmanifest', 'logo-96.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'fotos/salinero.jpg', 'fotos/braulio.jpg', 'fotos/pomares.jpg', ...PUMAS.map(n => 'pumas/' + n + '.webp'),
   'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js', 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'];
@@ -54,7 +54,6 @@ self.addEventListener('fetch', e => {
     if (u.pathname.startsWith('/styles/') || /^\/planet\/?$/.test(u.pathname)) return e.respondWith(networkFirst(req, MAP));
     return e.respondWith(cacheFirst(req, MAP, 4000));
   }
-  if (u.hostname === 'api.open-meteo.com') return e.respondWith(networkFirst(req, APP));
 });
 
 self.addEventListener('push', e => {
