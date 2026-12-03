@@ -260,6 +260,8 @@ body.labels .mk .lbl,.mk.sel .lbl{display:block}
 .now-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--blue);color:#fff;font-size:11px;font-weight:700;vertical-align:2px;text-decoration:none}
 .pnote{margin:0;padding:0 16px;font-size:16px;line-height:22px}
 .ctl{max-width:58%}
+.tfield{display:inline-flex;align-items:center;gap:2px;color:var(--label2);font-size:17px;font-variant-numeric:tabular-nums}
+.tfield .tsel{max-width:none;text-align:center;text-align-last:center;padding:6px 4px}
 body.sheet-open .toast{top:calc(6px + env(safe-area-inset-top,0px))}
 .fabs{transition:bottom .25s,opacity .2s}
 body.fabs-off .fabs{opacity:0;pointer-events:none}
@@ -789,6 +791,20 @@ function placeActions(p){
     { label:'Eliminar sitio', destructive: true, onclick: () => actionSheet('Se eliminará «' + p.name + '» y sus puntuaciones para todo el grupo.', [{ label:'Eliminar', destructive: true, onclick: async () => {
       try { await api({ action:'delPlace', id: p.id }); toast('Sitio eliminado'); select(null); await loadPlaces(); } catch (e) { toast('No se pudo eliminar'); } } }]) }]);
 }
+// Hora en 24 h: dos desplegables (hora y minutos), porque el selector del móvil puede salir con AM/PM.
+// Se usa como un campo normal: .value da 'HH:MM' (o '' si está sin poner) y avisa con el evento input.
+function timeField(id, value){
+  const two = n => String(n).padStart(2, '0'), [h0, m0] = value ? value.split(':') : ['', ''];
+  const opt = (v, cur) => h('option', { value: v, selected: v === cur }, v || '--');
+  const mins = [...new Set([...Array.from({ length: 12 }, (_, i) => two(i * 5)), m0].filter(Boolean))].sort();
+  const hh = h('select', { class:'ctl tsel', id: id + 'H', 'aria-label':'Hora' }, opt('', h0), ...Array.from({ length: 24 }, (_, i) => opt(two(i), h0)));
+  const mm = h('select', { class:'ctl tsel', id: id + 'M', 'aria-label':'Minutos' }, ...mins.map(v => opt(v, m0 || '00')));
+  const el = h('span', { class:'tfield', id }, hh, h('span', {}, ':'), mm);
+  Object.defineProperty(el, 'value', { get: () => hh.value ? hh.value + ':' + mm.value : '',
+    set: v => { const [a, b] = v ? v.split(':') : ['', '00']; if (b && ![...mm.options].some(o => o.value === b)) mm.append(opt(b, b)); hh.value = a; mm.value = b || '00'; } });
+  for (const x of [hh, mm]) x.addEventListener('change', () => el.dispatchEvent(new Event('input')));
+  return el;
+}
 function openPlaceForm(draft){
   if (!netlifyOn()) return webOnly();
   const d = S.draft = draft || { cat: 'ver' };
@@ -821,7 +837,7 @@ function openPlaceForm(draft){
   let planBox = null;
   if (!d.id){
     d.pmode ||= 'no'; d.pday ||= tripDay() || S.planDay || '04';
-    const ptime = h('input', { class:'in', type:'time', id:'plTime', value: d.ptime || '' }), pend = h('input', { class:'in', type:'time', id:'plEnd', value: d.pend || '' });
+    const ptime = timeField('plTime', d.ptime || ''), pend = timeField('plEnd', d.pend || '');
     ptime.addEventListener('input', () => { d.ptime = ptime.value; }); pend.addEventListener('input', () => { d.pend = pend.value; });
     const days = h('div', { class:'seg' }, ...DAYS.map(([k, l]) => h('button', { type:'button', 'aria-pressed': k === d.pday ? 'true' : 'false', onclick: e => { d.pday = k; for (const b of days.children) b.setAttribute('aria-pressed', b === e.currentTarget ? 'true' : 'false'); } }, l)));
     const fields = h('div', { style:'display:flex;flex-direction:column;gap:12px', hidden: d.pmode === 'no' }, days,
@@ -1238,7 +1254,7 @@ function openStop(x){
 function openStopForm(x){
   const d = x ? { day: x.day, kind: x.kind, place: x.place || '' } : { day: S.planDay, kind:'ver', place:'' };
   const title = h('input', { class:'in', placeholder:'Título', maxlength:'60', id:'pTitle', value: x ? x.title : '' });
-  const time = h('input', { class:'in', type:'time', id:'pTime', value: x ? x.time : '' }), end = h('input', { class:'in', type:'time', id:'pEnd', value: x ? x.end || '' : '' });
+  const time = timeField('pTime', x ? x.time : ''), end = timeField('pEnd', x ? x.end || '' : '');
   const note = h('textarea', { class:'in', placeholder:'Nota (opcional)', maxlength:'240', id:'pNote' }); note.value = x ? x.note || '' : '';
   const days = h('div', { class:'seg' }, ...DAYS.map(([k, l]) => h('button', { type:'button', 'aria-pressed': k === d.day ? 'true' : 'false', onclick: e => { d.day = k; for (const b of days.children) b.setAttribute('aria-pressed', b === e.currentTarget ? 'true' : 'false'); } }, l)));
   const kinds = h('div', { class:'xchips' }, ...PLAN_KINDS.map(([k, l]) => h('button', { class:'xchip', type:'button', 'aria-pressed': k === d.kind ? 'true' : 'false', onclick: e => { d.kind = k; for (const b of kinds.children) b.setAttribute('aria-pressed', b === e.currentTarget ? 'true' : 'false'); } }, l)));
@@ -1660,8 +1676,7 @@ function openSettings(){
     h('div', { class:'list' }, h('div', { class:'lrow', id:'pushRow' }, h('span', { class:'sq red', html: ICON.bell }),
       h('span', { class:'body' }, h('span', { class:'grow' }, h('span', { class:'t', style:'display:block' }, 'Avisos'), h('span', { class:'s', style:'display:block' }, pushStatus())),
         switchEl(!!S.pushOn, () => setPush(!S.pushOn), 'Avisos')))),
-    h('p', { class:'sec-h' }, 'Apariencia'), theme,
-    h('p', { class:'foot' }, 'Automático sigue al móvil y pasa a oscuro al atardecer en Catania.'));
+    h('p', { class:'sec-h' }, 'Apariencia'), theme);
 }
 $('#brand').addEventListener('click', openSettings);
 })();
